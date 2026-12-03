@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AlertCircle, Bell, CheckCircle2, Clock, CreditCard } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { fetchNotifications, readAllNotifications, readNotification } from '@/api/endpoints'
 import type { Notification } from '@/api/types'
 import { useToast } from '@/components/Toast'
@@ -23,6 +24,7 @@ const TYPES: Record<string, { title: string; icon: ReactNode }> = {
 
 /** U-14 알림함 */
 export function NotificationsPage() {
+  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const toast = useToast()
   const query = useQuery({ queryKey: ['notifications'], queryFn: () => fetchNotifications(50), refetchInterval: 10_000 })
@@ -65,7 +67,10 @@ export function NotificationsPage() {
               <li key={n.id}>
                 <button
                   type="button"
-                  onClick={() => !n.read && readOne.mutate(n.id)}
+                  onClick={() => {
+                    if (!n.read) readOne.mutate(n.id)
+                    if (n.groupBuyId != null) navigate(`/group-buys/${n.groupBuyId}`)
+                  }}
                   className={cn('flex w-full gap-3 border-b border-gray-100 px-4 py-3.5 text-left', n.read ? 'bg-white' : 'bg-primary-50')}
                 >
                   <span className="mt-0.5 shrink-0" aria-hidden>

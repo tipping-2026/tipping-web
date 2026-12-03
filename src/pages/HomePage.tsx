@@ -9,6 +9,8 @@ import { useUnreadCount } from '@/hooks/useNotifications'
 import { useAuth } from '@/auth/AuthContext'
 import { errorMessage } from '@/lib/errors'
 import { tabOf } from '@/lib/status'
+import { serverNowAt } from '@/lib/serverClock'
+import { parseWall } from '@/lib/time'
 import type { ListTab } from '@/lib/status'
 
 const TABS: Array<{ key: ListTab; label: string; empty: string; emptyDesc: string }> = [
@@ -21,7 +23,19 @@ export function HomePage() {
   const [tab, setTab] = useState<ListTab>('OPEN')
   const { token } = useAuth()
   const unread = useUnreadCount()
-  const query = useQuery({ queryKey: ['group-buys', 'all'], queryFn: () => fetchGroupBuys(), refetchInterval: 15_000 })
+  const query = useQuery({
+    queryKey: ['group-buys', 'all'],
+    queryFn: () => fetchGroupBuys(),
+    refetchInterval: ({ state }) => {
+      const now = Date.now()
+      const untilNextOpen = (state.data ?? []).reduce((interval, item) => {
+        if (item.status !== 'SCHEDULED' || !item.serverTime) return interval
+        const remaining = parseWall(item.openAt) - serverNowAt(item.serverTime, state.dataUpdatedAt, now)
+        return Number.isFinite(remaining) ? Math.min(interval, Math.max(1000, remaining)) : interval
+      }, 15_000)
+      return untilNextOpen
+    },
+  })
 
   const items = query.data ?? []
   const counts: Record<ListTab, number> = {

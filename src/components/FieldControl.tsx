@@ -14,7 +14,7 @@ export function FieldControl({
   error?: string | null
   onChange: (v: string) => void
 }) {
-  const label = `${fieldLabel(field.name)}${field.required ? ' (필수)' : ''}`
+  const label = `${fieldLabel(field.name, field.label)}${field.required ? ' (필수)' : ''}`
   if (field.format === 'SELECT') {
     return (
       <div role="group" aria-label={label}>

@@ -26,6 +26,7 @@ export interface Me {
 
 export interface InputField {
   name: string
+  label?: string
   inputBy: 'ADMIN' | 'PARTICIPANT'
   format: 'TEXT' | 'NUMBER' | 'DATETIME' | 'SELECT'
   options: string[] | null
@@ -53,6 +54,7 @@ export interface GroupBuySummary {
   itemTypeCode: string
   itemTypeName: string
   closeAt: string
+  serverTime?: string
 }
 export interface GroupBuyDetail {
   summary: GroupBuySummary
@@ -96,6 +98,7 @@ export interface ParticipationDetail {
   groupBuyId: number
   groupBuyName: string
   groupBuyStatus: GroupBuyStatus
+  closeAt?: string
   status: ParticipationStatus
   refunded: boolean
   queueNo: number
@@ -135,6 +138,7 @@ export interface Notification {
   type: string
   message: string
   read: boolean
+  groupBuyId?: number | null
   createdAt: string
 }
 
