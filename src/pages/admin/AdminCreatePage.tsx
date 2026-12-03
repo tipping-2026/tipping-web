@@ -56,7 +56,7 @@ function validate(f: FormState, fields: InputField[]): Errors {
   }
   const fieldErrors: Record<string, string> = {}
   for (const field of fields) {
-    if (field.required && !(f.itemValues[field.name] ?? '').trim()) fieldErrors[field.name] = `${fieldLabel(field.name)}을(를) 입력해 주세요`
+    if (field.required && !(f.itemValues[field.name] ?? '').trim()) fieldErrors[field.name] = `${fieldLabel(field.name, field.label)}을(를) 입력해 주세요`
   }
   if (Object.keys(fieldErrors).length) e.fields = fieldErrors
   return e
@@ -166,7 +166,7 @@ export function AdminCreatePage() {
         ))}
         {participantFields.length > 0 && (
           <p className="rounded-xl bg-gray-50 p-3 text-xs text-gray-600">
-            참여자가 결제할 때 입력하는 항목: {participantFields.map((f) => fieldLabel(f.name)).join(', ')}
+            참여자가 결제할 때 입력하는 항목: {participantFields.map((f) => fieldLabel(f.name, f.label)).join(', ')}
           </p>
         )}
 
@@ -209,7 +209,7 @@ export function AdminCreatePage() {
           {adminFields.map((f) => (
             <InfoRow
               key={f.name}
-              label={fieldLabel(f.name)}
+              label={fieldLabel(f.name, f.label)}
               value={f.format === 'DATETIME' && form.itemValues[f.name] ? formatDateTime(form.itemValues[f.name]) : (form.itemValues[f.name] ?? '-')}
             />
           ))}
@@ -217,7 +217,7 @@ export function AdminCreatePage() {
             <InfoRow
               label="참여자 입력"
               value={participantFields
-                .map((f) => `${fieldLabel(f.name)}${f.options?.length ? ` (${f.options.join('·')})` : ''}`)
+                .map((f) => `${fieldLabel(f.name, f.label)}${f.options?.length ? ` (${f.options.join('·')})` : ''}`)
                 .join(', ')}
             />
           )}

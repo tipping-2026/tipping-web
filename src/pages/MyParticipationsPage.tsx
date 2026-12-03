@@ -181,6 +181,7 @@ export function ParticipationDetailPage() {
             <InfoRow key={k} label={fieldLabel(k)} value={v} />
           ))}
           {p.status === 'SEATED' && p.payDeadline && <InfoRow label="결제 기한" value={formatShort(p.payDeadline)} />}
+          {p.closeAt && <InfoRow label="공구 마감" value={formatShort(p.closeAt)} />}
           <InfoRow label="마지막 변경" value={formatShort(p.updatedAt)} />
         </div>
         <Link to={`/group-buys/${p.groupBuyId}`} className="block text-sm font-bold text-primary-700 underline">

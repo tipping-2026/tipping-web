@@ -36,7 +36,7 @@ export function PaymentForm({ title, amount, methods, fields, blockedReason, sub
     e.preventDefault()
     const next: Record<string, string> = {}
     for (const f of fields) {
-      if (f.required && !(values[f.name] ?? '').trim()) next[f.name] = `${fieldLabel(f.name)}을(를) 입력해 주세요`
+      if (f.required && !(values[f.name] ?? '').trim()) next[f.name] = `${fieldLabel(f.name, f.label)}을(를) 입력해 주세요`
     }
     setErrors(next)
     if (Object.keys(next).length > 0 || !selected || !consent) return
