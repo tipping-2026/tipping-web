@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+
+/* 디자인 기초값 (Figma "티핑 — UI 디자인 (기말)" 01 기초): primary 600 #0E8A5F, gray 스케일, Noto Sans KR */
+@theme {
+  --font-sans: 'Noto Sans KR', system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+
+  --color-primary-50: #f3faf7;
+  --color-primary-100: #e6f4ee;
+  --color-primary-600: #0e8a5f;
+  --color-primary-700: #0b6e4c;
+
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f2f4f6;
+  --color-gray-200: #e5e8eb;
+  --color-gray-300: #d1d6db;
+  --color-gray-400: #b0b8c1;
+  --color-gray-600: #6b7684;
+  --color-gray-700: #4e5968;
+  --color-gray-900: #191f28;
+
+  --color-danger-100: #fdecec;
+  --color-danger-600: #d13438;
+  --color-warning-100: #fff4e5;
+  --color-warning-700: #9a5200;
+  --color-info-100: #e8f1fd;
+  --color-info-600: #1b64da;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    letter-spacing: -0.01em;
+    color: var(--color-gray-900);
+    background: var(--color-gray-100);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  /* 접근성: 포커스 테두리 2px */
+  :focus-visible {
+    outline: 2px solid var(--color-primary-600);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes tipping-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes tipping-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.animate-sheet-up {
+  animation: tipping-sheet-up 0.22s ease-out;
+}
+.animate-fade {
+  animation: tipping-fade 0.15s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-up,
+  .animate-fade {
+    animation: none;
+  }
+}
