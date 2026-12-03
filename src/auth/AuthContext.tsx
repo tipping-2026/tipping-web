@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { authStore } from '@/api/authStore'
@@ -23,9 +23,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const token = useSyncExternalStore(authStore.subscribe, authStore.getToken)
   const meQuery = useQuery({ queryKey: ['me'], queryFn: fetchMe, enabled: !!token, staleTime: 5 * 60_000 })
 
-  // 토큰이 사라지면(로그아웃·401) 내 정보와 캐시를 모두 비운다.
+  // 토큰이 있다가 사라지면(로그아웃·401) 내 정보와 캐시를 모두 비운다.
+  // (처음부터 비로그인인 방문자의 첫 조회를 지우지 않도록, 있던 토큰이 사라진 순간에만 비운다)
+  const hadToken = useRef(!!token)
   useEffect(() => {
-    if (!token) queryClient.clear()
+    if (!token && hadToken.current) queryClient.clear()
+    hadToken.current = !!token
   }, [token, queryClient])
 
   const login = useCallback(async (email: string, password: string) => {
