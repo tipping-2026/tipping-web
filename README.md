@@ -42,6 +42,40 @@ docker run --rm -p 8081:80 -e BACKEND_URL=http://host.docker.internal:8080 tippi
 - SPA fallback(`try_files … /index.html`), `/api/` → 백엔드 프록시, `/api/sse/` 는 `proxy_buffering off` + 읽기 제한 1시간.
 - 결제 뒤 돌아오는 주소는 백엔드의 `FRONT_RETURN_URL`(예: `http://localhost:8081/payments/return`)과 이 앱의 `/payments/return` 경로가 맞아야 한다.
 
+## Vercel 배포
+
+`vercel.json`이 레포 루트에 있다(Vite 프레임워크, 빌드 `npm run build` → `dist`, SPA fallback: 모든 경로 → `/index.html`). Docker/nginx 배포와 별개로 그대로 유지한다.
+
+### API 주소 정하기 (둘 중 하나)
+
+1. **같은 출처 `/api` + rewrite** (`VITE_API_BASE_URL` 비움, 기본값): 백엔드 주소가 정해지면 `vercel.json`의 `rewrites` **맨 앞**(SPA fallback보다 앞)에 추가한다. 앞에 있어야 `/api`가 `index.html`로 먹히지 않는다.
+
+   ```json
+   "rewrites": [
+     { "source": "/api/:path*", "destination": "https://<백엔드>/api/:path*" },
+     { "source": "/(.*)", "destination": "/index.html" }
+   ]
+   ```
+
+2. **백엔드 직접 호출**: Vercel 환경변수 `VITE_API_BASE_URL=https://<백엔드>`(끝에 `/` 없이)를 넣고 다시 배포한다. 이때는 백엔드가 CORS를 열어야 한다(현재 서버는 열지 않음 — 1번을 권장). API와 SSE 주소 모두 이 값을 기준으로 만든다.
+
+- 지금은 백엔드 주소가 없어 rewrite를 넣지 않았다. 넣기 전에는 `/api` 호출이 `index.html`(200, HTML)로 응답되어 화면이 "네트워크/응답 오류"로 보인다.
+- `VITE_` 값은 빌드 때 번들에 들어가므로 바꾸면 **다시 배포**해야 한다.
+
+### SSE와 폴링
+
+Vercel을 거치는 프록시는 장시간 연결(SSE)이 끊길 수 있다. 이 앱은 **폴링이 기본**이고 SSE는 개선이라, 끊겨도 모든 화면이 동작한다(알림 수 30초, 대기 1.5초, 결제 결과 1초 폴링). 연결이 불안정하면 `VITE_SSE_ENABLED=false`로 SSE를 끄고 배포한다.
+
+### 결제 결과 returnUrl
+
+결제 뒤 PG가 사용자를 돌려보내는 화면 경로는 **`/payments/return`** 이다(PG가 `?participationId=<id>`를 붙여 돌려보내고, 화면은 쿼리의 `result`를 믿지 않고 서버의 `payment-result`를 폴링한다). 백엔드 `FRONT_RETURN_URL`은 배포 주소에 이 경로를 붙여 맞춘다.
+
+| 배포 | `FRONT_RETURN_URL` |
+| --- | --- |
+| 로컬 dev | `http://localhost:5173/payments/return` |
+| Docker | `http://localhost:8081/payments/return` (실행 포트에 맞춤) |
+| Vercel | `https://<프론트 도메인>/payments/return` |
+
 ## 환경변수
 
 `VITE_` 접두사만 브라우저에 노출된다(비밀값 금지). 예시는 `.env.example`, 실제 값은 `.env.local`(git 제외).
