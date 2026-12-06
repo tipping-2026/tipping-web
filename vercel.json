@@ -3,5 +3,22 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://13.125.174.60/api/:path*"
+    },
+    {
+      "source": "/pay",
+      "destination": "https://13.125.174.60/pay"
+    },
+    {
+      "source": "/css/fakepay.css",
+      "destination": "https://13.125.174.60/css/fakepay.css"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }
